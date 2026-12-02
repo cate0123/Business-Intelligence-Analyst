@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sales Insights · BI Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>Sales Insights</span></div>
+    <nav id="nav" aria-label="Dashboard sections">
+      <a href="#overview"  data-section="overview">Overview</a>
+      <a href="#sales"     data-section="sales">Sales analysis</a>
+      <a href="#products"  data-section="products">Products</a>
+      <a href="#customers" data-section="customers">Customers</a>
+      <a href="#regions"   data-section="regions">Regions</a>
+      <a href="#reports"   data-section="reports">Reports</a>
+    </nav>
+    <p class="sidebar-foot">Java · Spring Boot · PostgreSQL · Chart.js</p>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div>
+        <h1 id="page-title">Overview</h1>
+        <p id="page-sub" class="muted"></p>
+      </div>
+      <form id="filters" class="filters" autocomplete="off">
+        <label>From <input type="date" name="from"></label>
+        <label>To <input type="date" name="to"></label>
+        <label>Region
+          <select name="region"><option value="">All regions</option></select>
+        </label>
+        <label>Category
+          <select name="category"><option value="">All categories</option></select>
+        </label>
+        <button type="reset" class="btn" id="reset">Reset</button>
+      </form>
+    </header>
+
+    <div id="error" class="error" role="alert" hidden></div>
+
+    <!-- 1. Overview -->
+    <section id="overview" class="view" hidden>
+      <div class="kpis">
+        <div class="kpi"><span class="kpi-label">Total revenue</span><strong class="kpi-value" id="kpi-revenue">–</strong></div>
+        <div class="kpi"><span class="kpi-label">Orders</span><strong class="kpi-value" id="kpi-orders">–</strong></div>
+        <div class="kpi"><span class="kpi-label">Customers</span><strong class="kpi-value" id="kpi-customers">–</strong></div>
+        <div class="kpi"><span class="kpi-label">Products sold</span><strong class="kpi-value" id="kpi-products">–</strong></div>
+        <div class="kpi"><span class="kpi-label">Units sold</span><strong class="kpi-value" id="kpi-units">–</strong></div>
+        <div class="kpi"><span class="kpi-label">Avg order value</span><strong class="kpi-value" id="kpi-aov">–</strong></div>
+      </div>
+      <div class="grid g-2-1">
+        <div class="card"><h2>Monthly revenue</h2><div class="chart"><canvas id="chart-overview-trend"></canvas></div></div>
+        <div class="card"><h2>Revenue by category</h2><div class="chart"><canvas id="chart-overview-categories"></canvas></div></div>
+      </div>
+    </section>
+
+    <!-- 2. Sales analysis -->
+    <section id="sales" class="view" hidden>
+      <div class="kpis kpis-4" id="sales-stats"></div>
+      <div class="card"><h2>Monthly revenue</h2><div class="chart tall"><canvas id="chart-sales-monthly"></canvas></div></div>
+      <div class="grid g-1-1">
+        <div class="card"><h2>Yearly revenue</h2><div class="chart"><canvas id="chart-sales-yearly"></canvas></div></div>
+        <div class="card"><h2>Orders per month</h2><div class="chart"><canvas id="chart-sales-orders"></canvas></div></div>
+      </div>
+    </section>
+
+    <!-- 3. Product analysis -->
+    <section id="products" class="view" hidden>
+      <div class="toolbar">
+        <span class="muted">Rank products by</span>
+        <div class="segmented" id="product-metric" role="group" aria-label="Ranking metric">
+          <button type="button" data-metric="revenue" class="on">Revenue</button>
+          <button type="button" data-metric="units">Units sold</button>
+        </div>
+      </div>
+      <div class="grid g-1-1">
+        <div class="card"><h2>Best-selling products</h2><div class="chart tall"><canvas id="chart-top-products"></canvas></div></div>
+        <div class="card"><h2>Least-selling products</h2><div class="chart tall"><canvas id="chart-bottom-products"></canvas></div></div>
+      </div>
+      <div class="card"><h2>Category performance</h2><div class="table-wrap" id="table-categories"></div></div>
+    </section>
+
+    <!-- 4. Customer analysis -->
+    <section id="customers" class="view" hidden>
+      <div class="grid g-1-1">
+        <div class="card"><h2>Purchase frequency</h2><p class="hint">Customers grouped by how many orders they placed</p><div class="chart"><canvas id="chart-frequency"></canvas></div></div>
+        <div class="card"><h2>Revenue by customer segment</h2><div class="chart"><canvas id="chart-segments"></canvas></div></div>
+      </div>
+      <div class="card"><h2>Top 10 customers</h2><div class="table-wrap" id="table-customers"></div></div>
+    </section>
+
+    <!-- 5. Regional analysis -->
+    <section id="regions" class="view" hidden>
+      <div class="grid g-1-1">
+        <div class="card"><h2>Revenue by region</h2><div class="chart"><canvas id="chart-regions"></canvas></div></div>
+        <div class="card"><h2>Top cities</h2><div class="chart"><canvas id="chart-cities"></canvas></div></div>
+      </div>
+      <div class="card"><h2>Regional performance</h2><div class="table-wrap" id="table-regions"></div></div>
+    </section>
+
+    <!-- 6. Reports -->
+    <section id="reports" class="view" hidden>
+      <div class="card">
+        <div class="toolbar">
+          <input type="search" id="report-search" placeholder="Search customer, product or order number" aria-label="Search sales records">
+          <label class="inline">Rows
+            <select id="report-size"><option>15</option><option>25</option><option>50</option></select>
+          </label>
+          <a class="btn primary" id="export-link" href="/api/reports/export" download>Export CSV</a>
+        </div>
+        <div class="table-wrap" id="table-report"></div>
+        <div class="pager">
+          <span class="muted" id="report-summary"></span>
+          <div>
+            <button type="button" class="btn" id="prev">Previous</button>
+            <button type="button" class="btn" id="next">Next</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>
